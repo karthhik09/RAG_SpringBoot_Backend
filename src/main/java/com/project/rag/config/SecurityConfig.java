@@ -2,7 +2,6 @@ package com.project.rag.config;
 
 import com.project.rag.security.InternalApiKeyFilter;
 import com.project.rag.security.JwtAuthFilter;
-import com.project.rag.security.UserDetailsService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +32,6 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthFilter  jwtAuthFilter;
-    private final UserDetailsService userDetailsService;
     private final InternalApiKeyFilter internalApiKeyFilter;
 
     @Value("${app.cors.allowed-origins}")
@@ -59,18 +57,11 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                ).authenticationProvider(authenticationProvider())
-                    .addFilterBefore(internalApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
-                    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                )
+                .addFilterBefore(internalApiKeyFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
             return http.build();
-    }
-
-    @Bean
-    protected AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
-        authProvider.setPasswordEncoder(passwordEncoder());
-        return authProvider;
     }
 
     @Bean
